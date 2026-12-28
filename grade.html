@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor da programação</title>
+<style>
+*{box-sizing:border-box}body{background:#10141d;color:#eef2ff;font:16px system-ui;margin:0}main{max-width:850px;margin:auto;padding:24px}input,select,button{font:inherit;padding:9px;border-radius:6px;border:1px solid #475569}input,select{background:#1e293b;color:white;width:100%}button{background:#fbbf24;color:#111;cursor:pointer}label{display:block;margin:10px 0}article{padding:14px;margin:12px 0;background:#1e293b;border-radius:10px}a{color:#fbbf24}small{color:#cbd5e1}
+</style></head><body><main>
+<h1>Programação da TV</h1>
+<p>Monte a grade e baixe o arquivo JSON para colocar no repositório.</p>
+<label>Início da programação <input id="start" type="datetime-local"></label>
+<div id="rows"></div>
+<button id="add">Adicionar programa</button> <button id="save">Baixar programação</button>
+<p id="status" role="status"></p><p><a href="publico.html">Ver TV pública</a> · <a href="index.html">Início</a></p>
+<small>Use caminhos de arquivos existentes no repositório, como midia/video.mp4. A duração é em segundos.</small>
+</main><script>
+const rows=document.querySelector('#rows'),start=document.querySelector('#start'),statusEl=document.querySelector('#status');
+function localDate(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+start.value=localDate(new Date());
+function add(item={}){
+ const a=document.createElement('article');
+ a.innerHTML='<label>Título<input class="title" required></label><label>Arquivo no repositório<input class="file" placeholder="midia/video.mp4" required></label><label>Tipo<select class="type"><option value="video">Vídeo</option><option value="imagem">Imagem</option></select></label><label>Duração em segundos<input class="duration" type="number" min="1" step="1" value="30"></label><button type="button">Remover</button>';
+ a.querySelector('.title').value=item.titulo||'';a.querySelector('.file').value=item.arquivo||'';a.querySelector('.type').value=item.tipo||'video';a.querySelector('.duration').value=item.duracao||30;
+ a.querySelector('button').onclick=()=>a.remove();rows.append(a);
+}
+document.querySelector('#add').onclick=()=>add();
+document.querySelector('#save').onclick=()=>{
+ try{
+  const date=new Date(start.value);
+  if(!Number.isFinite(date.getTime()))throw Error('Informe uma data válida.');
+  const programs=[...rows.querySelectorAll('article')].map(a=>({titulo:a.querySelector('.title').value.trim(),arquivo:a.querySelector('.file').value.trim(),tipo:a.querySelector('.type').value,duracao:Number(a.querySelector('.duration').value)}));
+  if(!programs.length||programs.some(p=>!p.titulo||!p.arquivo||!Number.isInteger(p.duracao)||p.duracao<1||/^(\/|[a-z]+:)|\.\./i.test(p.arquivo)))throw Error('Preencha os programas com caminhos relativos e duração válida.');
+  const blob=new Blob([JSON.stringify({inicio:date.toISOString(),programas:programs},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='programacao.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  statusEl.textContent='Arquivo preparado. Substitua programacao.json no repositório.';
+ }catch(e){statusEl.textContent=e.message;}
+};
+fetch('programacao.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>{if(c.inicio)start.value=localDate(new Date(c.inicio));(c.programas||[]).forEach(add);if(!rows.children.length)add();}).catch(()=>add());
+</script></body></html>
