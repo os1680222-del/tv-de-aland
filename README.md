@@ -11,6 +11,8 @@ TV em HTML com estúdio local, tela independente e página pública de programa�
 - `grade.html` — editor de grade que baixa o JSON.
 - `programacao.json` — horários, títulos, caminhos e duração dos programas.
 - `midia/` — imagens e vídeos da programação.
+- `publicar.js` — prepara o pacote de mídia no estúdio.
+- `player-publico.js` — reproduz a programação publicada.
 
 ## Publicar
 
@@ -19,6 +21,16 @@ TV em HTML com estúdio local, tela independente e página pública de programa�
 3. Compartilhe o endereço da página publicada seguido de `/publico.html`.
 
 ## Atualizar a programação
+
+No **TV Studio**, importe uma imagem ou vídeo, coloque na tela e clique em
+**Preparar TV pública**. O navegador baixa `programacao-tv.zip` com a mídia
+selecionada e a programação. Extraia o ZIP e envie `programacao.json` para
+a raiz e os arquivos de `midia/` para a pasta de mesmo nome no GitHub.
+Após a publicação do Pages, os espectadores recebem a grade atualizada.
+O botão **Prévia local** abre apenas uma janela no seu navegador.
+
+O pacote inclui a seleção atual, com áudio opcional e ajustes básicos de imagem.
+Para montar vários programas, use o editor de grade abaixo.
 
 1. Adicione seus vídeos e imagens à pasta `midia` no repositório.
 2. Abra `grade.html`, informe o início, os caminhos relativos (por exemplo, `midia/programa.mp4`) e as durações em segundos.
