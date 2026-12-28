@@ -14,34 +14,6 @@
 <h2 id="title">Programação</h2><p id="info"></p>
 <p><a href="index.html">Início</a></p>
 </main>
-<script>
-const screen=document.querySelector('#screen'),title=document.querySelector('#title'),info=document.querySelector('#info');
-let config=null,current='',video=null,muted=true;
-function message(s){screen.replaceChildren();const p=document.createElement('p');p.textContent=s;screen.append(p);current='';video=null;}
-function render(){
- if(!config)return;
- const start=Date.parse(config.inicio),items=(config.programas||[]).filter(x=>x && typeof x.arquivo==='string' && Number(x.duracao)>0);
- const total=items.reduce((s,x)=>s+Number(x.duracao),0);
- if(!Number.isFinite(start)||!total){message('Nenhum programa agendado.');title.textContent='Fora do ar';return;}
- const elapsed=(Date.now()-start)/1000;
- if(elapsed<0){message('A programação ainda não começou.');return;}
- let offset=elapsed%total,idx=0;
- while(idx<items.length-1&&offset>=Number(items[idx].duracao)){offset-=Number(items[idx].duracao);idx++;}
- const item=items[idx],key=idx+'|'+item.arquivo+'|'+item.tipo;
- if(key!==current){
-  current=key;video=null;screen.replaceChildren();
-  if(item.tipo==='video'){video=document.createElement('video');video.playsInline=true;video.muted=muted;video.src=item.arquivo;const v=video;v.addEventListener('loadedmetadata',()=>{if(v.duration>0)v.currentTime=Math.min(offset,Math.max(0,v.duration-.1));v.play().catch(()=>{});});screen.append(v);}
-  else if(item.tipo==='imagem'){const img=document.createElement('img');img.src=item.arquivo;img.alt=item.titulo||'Programa';screen.append(img);}
-  else {message('Tipo de programa desconhecido.');}
- }
- if(video&&video.readyState>=1&&Math.abs(video.currentTime-offset)>1&&offset<video.duration)video.currentTime=offset;
- title.textContent=item.titulo||'Programa '+(idx+1);
- info.textContent='Programa '+(idx+1)+' de '+items.length+' · '+Math.ceil(Number(item.duracao)-offset)+' s restantes';
-}
-async function load(){try{const r=await fetch('programacao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();const next=await r.json();config=next;render();}catch(e){if(!config){message('Não foi possível carregar a programação. Abra pelo GitHub Pages ou por um servidor local.');title.textContent='Indisponível';}}}
-document.querySelector('#sound').onclick=()=>{muted=!muted;if(video){video.muted=muted;video.play().catch(()=>{});}document.querySelector('#sound').textContent=muted?'Ativar som':'Silenciar';};
-document.querySelector('#full').onclick=()=>screen.requestFullscreen?.();
-load();setInterval(render,500);setInterval(load,30000);
-</script>
+<script src="player-publico.js"></script>
 </body>
 </html>
