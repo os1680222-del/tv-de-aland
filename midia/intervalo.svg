@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#0064ad"/>
+<path fill="#ffd300" d="M390 0h120v720H390zM0 280h1280v150H0z"/>
+<path fill="#da0e15" d="M425 0h50v720h-50zM0 325h1280v60H0z"/>
+<rect x="560" y="230" width="660" height="240" rx="18" fill="#10141d"/>
+<text x="610" y="320" fill="white" font-family="sans-serif" font-size="58" font-weight="bold">TV de Aland</text>
+<text x="610" y="390" fill="#ffd300" font-family="sans-serif" font-size="32">Intervalo da programação</text>
+</svg>
